@@ -1,0 +1,565 @@
+1. ****** uses reusable React components with modular CSS. Can you walk me through how you design a reusable component — for example, a Button or Modal — to be used across an application?”
+
+In your answer, try to cover:
+a) Props and default values
+b) Styling (e.g., CSS Modules, Styled-Components, Tailwind)
+c) Accessibility (ARIA, focus traps, etc.)
+d) Reusability and customization
+
+Ans:
+1. Props & Defaults
+I define clear props: variant, size, onClick, children, type, disabled, and so on.
+
+I assign sensible default props (e.g., type="button", variant="primary").
+
+I use TypeScript in real projects, but here’s the JS version for clarity.
+
+2. Styling:
+At A****, we mostly used modular CSS and BEM naming convention.
+
+At R****, I built our in-house component library using Styled-Components and Grommet, Bootstrap in some modules.
+
+// Let’s assume we’re using TailwindCSS here for better scalability and DX.
+
+3. Accessibility:
+Keyboard and screen reader-friendly
+
+Proper aria-* attributes
+
+role, focus, tabIndex where needed
+export default function TabExample() {
+  return (
+    <div className="space-y-2 p-4">
+      <input placeholder="Normal input" tabIndex={0} className="border p-2" />
+      
+      <button tabIndex={-1} onClick={() => alert('Clicked')} className="bg-blue-500 text-white px-4 py-2 rounded">
+        Can't tab to me (tabIndex=-1)
+      </button>
+
+      <button tabIndex={1} className="bg-green-500 text-white px-4 py-2 rounded">
+        I will be focused before others (tabIndex=1)
+      </button>
+
+      <a href="#" tabIndex={0} className="text-blue-600 underline">
+        Tabbable Link
+      </a>
+    </div>
+  );
+}
+
+tabIndex={0} — follows natural DOM order.
+tabIndex={-1} — can be focused only with JavaScript (ref.current.focus()), not with Tab key.
+tabIndex={1} — prioritized focus (can get messy with multiple elements).
+
+💡 React Button Component (Reusable Example)
+// Button.jsx
+import React from 'react';
+import PropTypes from 'prop-types';
+import classNames from 'classnames';
+
+const variants = {
+  primary: 'bg-blue-600 text-white hover:bg-blue-700',
+  secondary: 'bg-gray-100 text-gray-800 hover:bg-gray-200',
+  danger: 'bg-red-600 text-white hover:bg-red-700',
+};
+
+const sizes = {
+  sm: 'px-3 py-1 text-sm',
+  md: 'px-4 py-2 text-base',
+  lg: 'px-6 py-3 text-lg',
+};
+
+const Button = ({
+  children,
+  variant = 'primary',
+  size = 'md',
+  type = 'button',
+  onClick,
+  disabled = false,
+  className,
+  ariaLabel,
+}) => {
+  const baseStyles = 'rounded focus:outline-none focus:ring-2 focus:ring-offset-2';
+  const finalClass = classNames(
+    baseStyles,
+    variants[variant],
+    sizes[size],
+    {
+      'opacity-50 cursor-not-allowed': disabled,
+    },
+    className
+  );
+
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={finalClass}
+      aria-label={ariaLabel}
+      role="button"
+    >
+      {children}
+    </button>
+  );
+};
+
+Button.propTypes = {
+  children: PropTypes.node.isRequired,
+  variant: PropTypes.oneOf(['primary', 'secondary', 'danger']),
+  size: PropTypes.oneOf(['sm', 'md', 'lg']),
+  type: PropTypes.string,
+  onClick: PropTypes.func,
+  disabled: PropTypes.bool,
+  className: PropTypes.string,
+  ariaLabel: PropTypes.string,
+};
+
+export default Button;
+🧪 Usage Example
+jsx
+Copy
+Edit
+import Button from './Button';
+
+export default function App() {
+  return (
+    <div className="p-6">
+      <Button onClick={() => alert('Clicked!')}>Click Me</Button>
+      <Button variant="secondary" size="lg">Cancel</Button>
+      <Button variant="danger" disabled ariaLabel="Delete item">
+        Delete
+      </Button>
+    </div>
+  );
+}
+🔐 Accessibility Notes
+aria-label helps screen readers when there’s no visible label.
+
+disabled ensures it’s not focusable or clickable.
+
+focus:outline-none and focus:ring-* provide clear focus indicators.
+
+🧠 Real Project Experience
+✅ At R******:
+I created a design system using Styled-Components.
+
+Each component (Button, Input, Modal) was responsive and reusable.
+
+Used ThemeProvider for dynamic theming (dark/light mode toggle).
+
+✅ At A******:
+Followed internal design token standards.
+
+Used modular CSS with BEM conventions.
+
+Focused heavily on a11y testing using tools like Axe and VoiceOver.
+
+Built buttons that adjusted based on customer segmentation and feature flags.
+
+2. React Query / Data Fetching
+👉 Have you worked with React Query or GraphQL? How does your current data fetching strategy work in your applications (e.g., REST APIs)?
+
+I’ve worked with React Query in a few sample projects and have also reviewed codebases where it was used in production. While I haven’t used it extensively in a large-scale app yet, I do understand the core concepts like:
+
+useQuery for fetching and caching data
+
+Query keys and automatic refetching
+
+useMutation for handling POST/PUT/DELETE
+
+Managing global cache and optimistic updates
+
+In most of my real-world projects, I’ve worked with REST APIs and handled data fetching using Axios or native fetch, usually abstracting that into service layers.
+
+I understand that tools like React Query become more important when:
+
+There’s a need for caching and refetching logic
+
+You’re managing loading, error, and stale states
+
+Or dealing with paginated or infinite scrolling data
+
+I’m confident that if I need to implement or maintain React Query in a real product, I can be productive quickly based on what I’ve already learned.
+
+3. Redux & Context
+👉 You’ve used both Redux and Context API — when do you choose one over the other? Could you give an example from your work at R**** or a****?
+
+In large-scale projects like the health page dashboard at R****, I’ve worked with both Context API and Redux Toolkit. While I’ve successfully used Context for themes, language settings, and lightweight state, I’ve found Redux Toolkit more maintainable for:
+
+Normalized and shared data across deeply nested components
+
+Async data handling with createAsyncThunk
+
+Better debugging with Redux DevTools
+
+Modular slices that scale with team size and feature complexity
+
+Context works well for small scopes, but Redux is my go-to for large, evolving state logic.
+
+4. Accessibility (WCAG / ARIA)
+👉 Can you walk me through how you ensured accessibility (like ARIA roles or keyboard navigation) in one of your recent projects?
+
+Accessibility in Health Page Dashboard – R****
+Situation:
+In the health dashboard, key metrics like service health, error logs, and filter tabs needed to be accessible to all users, including those relying on screen readers or keyboard navigation.
+
+Action Items & Implementation:
+
+ARIA Roles & Attributes:
+
+Used role="tablist" for parent containers, role="tab" for each tab, and aria-selected, aria-controls, aria-labelledby for stateful accessibility.
+
+Example:
+
+jsx
+Copy
+Edit
+<div role="tablist" aria-label="Health Tabs">
+  <button role="tab" aria-selected={activeTab === 'summary'} aria-controls="summary-panel" id="summary-tab">
+    Summary
+  </button>
+  <button role="tab" aria-selected={activeTab === 'logs'} aria-controls="logs-panel" id="logs-tab">
+    Logs
+  </button>
+</div>
+<div id="summary-panel" role="tabpanel" aria-labelledby="summary-tab">
+  {/* Summary content */}
+</div>
+Keyboard Navigation:
+
+Implemented tabIndex={0} on interactive elements.
+
+Handled keyboard events for tab/enter/arrow key navigation between dashboard sections.
+
+Used onKeyDown to allow toggling between tabs with arrow keys for power users.
+
+Semantic HTML:
+
+Used proper tags like <button>, <section>, <nav>, and <header> instead of <div>s to help screen readers.
+
+Color Contrast & Focus Indicators:
+
+Ensured WCAG 2.1 AA contrast levels using color contrast tools.
+
+Used :focus-visible and custom focus rings for clearly visible navigation cues.
+
+Screen Reader Testing:
+
+Validated behavior with NVDA and VoiceOver.
+
+Used the axe DevTools browser extension and Lighthouse audit to catch violations.
+
+Result:
+The dashboard met internal accessibility standards and WCAG 2.1 guidelines, improving usability for screen reader users and keyboard-only navigation.
+
+5. CSS & Theming
+👉 How do you manage modular CSS in your projects? Have you used Styled-Components, CSS Modules, or Tailwind?
+“In my projects, I’ve used a mix of Bootstrap, Vanilla CSS, and Styled-Components, depending on the stage of the app and team requirements.”
+
+🔹 1. Bootstrap (Extensively Used)
+I used Bootstrap for rapid UI prototyping and responsive layouts.
+
+Leveraged utility classes like d-flex, gap-3, and btn btn-primary for consistent spacing and button styles.
+
+In eCommerce projects at R****, Bootstrap helped standardize layouts quickly during early development phases.
+
+Example:
+
+html
+Copy
+Edit
+<button class="btn btn-success">Add to Cart</button>
+🔹 2. Vanilla CSS (Mainly for Customization)
+When Bootstrap didn't cover certain design tweaks, I wrote Vanilla CSS for:
+
+Fine-grained control over margins/paddings
+
+Animations (like spinners or modals)
+
+Custom media queries
+
+Example:
+
+css
+Copy
+Edit
+.product-card {
+  transition: transform 0.3s ease;
+}
+.product-card:hover {
+  transform: scale(1.05);
+}
+🔹 3. Styled-Components (Used in Component-Based Projects)
+Styled-Components offered CSS-in-JS benefits, such as:
+
+Scoped styles
+
+Dynamic styling via props
+
+Easy theming using ThemeProvider
+
+Example:
+
+jsx
+Copy
+Edit
+const Button = styled.button`
+  background: ${({ variant }) => (variant === 'primary' ? '#007bff' : '#6c757d')};
+  color: white;
+  padding: 8px 16px;
+  border-radius: 4px;
+`;
+🧠 Why I Choose What
+Use Case	My Choice
+Fast UI scaffolding	Bootstrap
+Custom behavior/visual tweaking	Vanilla CSS
+Component-level styling & themes	Styled-Components
+
+6. Refactoring
+👉 W**** mentions “refactor or improve existing code.” Can you describe a specific refactoring initiative you led? What was the before/after impact?
+Refactoring Initiative: Health Page Dashboard Migration
+Company: r****
+Focus: jQuery/Vanilla JS → React + Redux Toolkit
+
+⭐ Situation
+At r****, we had a health monitoring dashboard built with jQuery and vanilla JavaScript. The codebase had grown large, was tightly coupled, and became difficult to debug or scale with new features.
+
+🎯 Task
+I was responsible for modernizing and refactoring this dashboard by:
+
+Migrating to a React-based component architecture
+
+Introducing Redux Toolkit for state management
+
+Ensuring the refactored code was modular, testable, and more maintainable
+
+⚙️ Action
+Audited the legacy code to identify reusable logic and repetitive DOM manipulation patterns
+
+Designed a component structure for the dashboard (e.g., HealthCard, SummaryPanel, ErrorList)
+
+Used Redux Toolkit’s slices and createAsyncThunk to manage API state cleanly
+
+Refactored business logic into pure utility functions and selectors
+
+Implemented unit tests using Jest for reducers and core logic
+
+Collaborated with designers to ensure UI consistency while migrating
+
+📈 Result
+Reduced code size by ~30%, improving maintainability
+
+Decreased bug reports by 40% post-migration (from QA team)
+
+Improved development speed — onboarding new developers became easier with a modular structure
+
+Enabled future features like filtering, sorting, and real-time health checks without rewriting core logic
+
+🗣 Interview Version
+“In r****, I led a refactor of the health dashboard from a jQuery-based setup to a modular React application. The legacy code had duplicated logic and poor separation of concerns. I introduced Redux Toolkit for state management, broke the UI into reusable components, and abstracted business logic into testable utilities. The result was cleaner code, reduced bugs, and faster feature development.”
+
+7. Testing
+👉 How do you write frontend tests using Jest or React Testing Library? Could you share a bug that was caught due to a good test?
+How I Write Frontend Tests (Jest + RTL)
+Test User Behavior, Not Implementation
+
+I focus on simulating how the user interacts with the component (clicks, typing, etc.)
+
+Avoid testing internal state or private methods.
+
+Use Descriptive Selectors
+
+Use getByRole, getByLabelText, or getByText over getByTestId for accessibility-aligned tests.
+
+Mock API calls or context/state as needed
+
+Use msw or Jest mocks for API responses.
+
+🧪 Example: Bug Caught in a Login Form
+🐛 The Bug:
+In a login form I worked on, pressing “Enter” on the password field didn’t submit the form — only clicking the button did. This was caught by a test during CI.
+
+✅ The Test:
+
+import { render, screen, fireEvent } from "@testing-library/react";
+import LoginForm from "../LoginForm";
+
+test("submits form when user presses Enter on password field", () => {
+  const handleLogin = jest.fn();
+  render(<LoginForm onLogin={handleLogin} />);
+
+  fireEvent.change(screen.getByLabelText(/email/i), {
+    target: { value: "test@example.com" },
+  });
+
+  fireEvent.change(screen.getByLabelText(/password/i), {
+    target: { value: "password123" },
+  });
+
+  // Simulate pressing Enter key
+  fireEvent.keyDown(screen.getByLabelText(/password/i), {
+    key: "Enter",
+    code: "Enter",
+  });
+
+  expect(handleLogin).toHaveBeenCalledTimes(1); // ✅
+});
+🛠️ Fix:
+I added onSubmit to the <form> element, which wasn’t wired before:
+
+jsx
+Copy
+Edit
+<form onSubmit={handleLogin}> ... </form>
+🧠 My Testing Approach
+Unit Tests: Small logic (utils, hooks, components in isolation)
+
+Integration Tests: Component + form + API mocks
+
+8 .Performance
+👉 At r****, you improved load speed and Lighthouse scores. What were the exact steps you took to debug and improve performance?
+🚀 Performance Optimization at r**** (E-Commerce App)
+🟢 Situation:
+At r****, the health page dashboard was migrated from jQuery and vanilla JavaScript to React. However, after migration, we observed slow load times, large bundle sizes, and poor Lighthouse scores, especially in performance and accessibility.
+
+🟡 Task:
+My goal was to diagnose the performance issues and improve the page's initial load time, interaction speed, and overall Lighthouse scores across Core Web Vitals like LCP (Largest Contentful Paint) and TTI (Time to Interactive).
+
+🔧 Actions Taken:
+Audited with Chrome DevTools & Lighthouse:
+
+Identified large JS bundle sizes and unused CSS/JS.
+
+Noted redundant re-renders and slow API calls on page load.
+
+Code Splitting & Lazy Loading (React):
+
+Split large components using React.lazy() and Suspense.
+
+Dynamically loaded charts and admin widgets only when needed.
+
+Image Optimization:
+
+Replaced PNGs with optimized WebP versions.
+
+Used loading="lazy" for images below the fold.
+
+Reduced Bundle Size:
+
+Removed unused third-party libraries.
+
+Used tree-shaking with babel and webpack optimizations.
+
+Optimized CSS:
+
+Switched from global Bootstrap styles to modular CSS/Styled-Components in some components.
+
+Removed unused CSS using PurgeCSS.
+
+Memoization & Re-renders:
+
+Used React.memo, useMemo, and useCallback to prevent unnecessary re-renders.
+
+Flattened deep props and lifted shared state only when required.
+
+Caching & API Improvements:
+
+Added caching headers at the backend (Redis).
+
+Deferred non-blocking API calls (like logs or analytics) to useEffect.
+
+📈 Result:
+✅ Lighthouse performance score improved from ~40 to 90+.
+
+✅ Time to First Byte reduced by 40%.
+
+✅ First Contentful Paint (FCP) improved from 3.5s → 1.2s.
+
+✅ Helped boost user retention and admin satisfaction due to faster dashboard load times.
+
+9. Component Library
+👉 You built a component library at r****. How did you organize it, and how did you ensure reusability and team adoption?
+
+⭐ Situation:
+At r****, our eCommerce platform was growing rapidly, and we noticed inconsistencies across the UI and repeated code for similar components like buttons, inputs, and cards. This led to longer development times and difficulty maintaining consistency.
+
+🎯 Task:
+My task was to create a reusable, scalable component library that the team could use across the app to speed up development, improve maintainability, and enforce consistent design.
+
+🛠️ Action:
+I led the initiative by:
+
+Auditing the app for duplicate or similar UI patterns
+
+Designing reusable components (e.g., Button, Modal, ProductCard) with clear prop interfaces for flexibility
+
+Using Styled-Components for scoped styling and theme support
+
+Organizing components into a centralized ui directory with subfolders like form, display, and feedback
+
+Writing inline documentation and example usage files for each component
+
+Ensuring accessibility by adding appropriate ARIA roles, keyboard navigation support, and focus management
+
+Encouraging adoption by demoing the components in team syncs and assisting teammates with integration
+
+✅ Result:
+
+Reduced duplicate UI code by ~40%
+
+Improved onboarding speed for new developers
+
+Increased development velocity since new features could be composed quickly using the existing component base
+
+Ensured visual consistency and improved user experience across the platform
+
+10. State Management in Large Apps
+👉 How did you manage complex UI state for the React dashboard at a**** (tracking 500 tickets/week)?
+
+⭐ Situation:
+At a****, I worked on an internal ticket dashboard that displayed around 500+ tickets per week. Though it wasn’t a large-scale customer-facing app, it needed careful state handling to manage filters, tabs, and data refreshes.
+
+🎯 Task:
+My task was to ensure smooth UI state management across features like filtering by ticket category, pagination, and auto-refresh — all without disrupting the user flow.
+
+🛠️ Action:
+
+Since the app's complexity didn’t require Redux, I used React’s built-in state and Context API.
+
+Managed local state for simple components (e.g., modals, toggles), and lifted shared state to a context provider for pagination, filters, and sorting preferences.
+
+Ensured consistent data fetch and re-render logic using useEffect and useReducer, with clean separation between UI and data-fetching layers.
+
+✅ Result:
+
+The dashboard achieved stable state transitions even during high-frequency ticket updates.
+
+Reduced bugs and simplified state debugging for developers by isolating concerns.
+
+It improved overall maintainability, especially as more team members contributed to the dashboard.
+
+11. Cross-Functional Collaboration
+👉 w**** emphasizes working with UX and design teams. Can you describe a time you collaborated closely with designers or product managers to ship a feature?
+
+⭐ Situation:
+At r****, during the development of our eCommerce platform, we introduced a personalized product listing to better tailor content based on user interests and behavior.
+
+🎯 Task:
+My task was to implement the feature based on Figma designs, ensuring it was responsive, accessible, and matched branding guidelines—while working closely with design and product teams for quick feedback and iteration.
+
+🛠️ Action:
+
+Collaborated with designers and PMs on an ad hoc basis, whenever new mockups were ready or adjustments were needed—communication happened over async channels and occasional calls.
+
+Shared early UI builds in staging links or screen recordings to validate layout, spacing, and font hierarchy.
+
+Gave engineering input to simplify complex design elements like overlapping cards or hover animations, balancing performance and design intent.
+
+Used Styled Components to keep design tokens consistent and enable reusable UI blocks.
+
+✅ Result:
+
+Helped us speed up delivery by reducing unnecessary back-and-forth through direct, timely communication.
+
+Feature launched smoothly with clean, consistent design, and personalized listings led to increased product discovery and engagement.
